@@ -1,0 +1,48 @@
+---
+name: "Molly&Cody go2rtc"
+description: >-
+  go2rtc white-label fork that speaks the Molly&Cody (Tuya "Thing") WebRTC/MQTT
+  protocol, so the M&C Smart Feeder camera's live video and speaker can be used
+  in Home Assistant.
+version: "0.9.0"
+slug: "mollycody_go2rtc"
+url: "https://github.com/marcopiccinni/mollycody-research"
+init: false
+arch:
+  - amd64
+  - aarch64
+  - armv7
+# Bridge networking (default): Home Assistant Core reaches the add-on by its
+# Supervisor hostname, which the mollycody_feeder integration wires up itself.
+# go2rtc still reaches the camera (outbound, relayed over Tuya), and serves the
+# HA camera over RTSP. For direct low-latency browser WebRTC, advanced users can
+# add `host_network: true` here.
+# /share is where the two local secret files live (never shipped in this add-on):
+#   /share/mollycody/session.json  and  /share/mollycody/secrets.env
+# The mollycody_feeder integration writes them for you on HA OS / Supervised.
+map:
+  - share:rw
+ports:
+  "1984/tcp": 1984
+  "8554/tcp": 8554
+  "8555/tcp": 8555
+  "8555/udp": 8555
+ports_description:
+  "1984/tcp": "go2rtc API / snapshots (used by the HA integration)"
+  "8554/tcp": "RTSP (camera stream source)"
+  "8555/tcp": "WebRTC (low-latency dashboard video)"
+  "8555/udp": "WebRTC (low-latency dashboard video)"
+options:
+  device_id: ""
+  resolution: "hd"
+  stream_name: "mollycody"
+  session_file: "/share/mollycody/session.json"
+  secrets_file: "/share/mollycody/secrets.env"
+  log_level: "info"
+schema:
+  device_id: "str"
+  resolution: "list(hd|sd)"
+  stream_name: "str"
+  session_file: "str"
+  secrets_file: "str"
+  log_level: "list(trace|debug|info|warn|error)"
