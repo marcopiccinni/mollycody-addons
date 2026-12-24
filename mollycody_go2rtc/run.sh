@@ -8,6 +8,7 @@ STREAM="$(bashio::config 'stream_name')"
 SESSION_FILE="$(bashio::config 'session_file')"
 SECRETS_FILE="$(bashio::config 'secrets_file')"
 LOG_LEVEL="$(bashio::config 'log_level')"
+ROTATE="$(bashio::config 'rotate')"
 
 # --- validation -----------------------------------------------------------
 if [ -z "${DEVICE_ID}" ]; then
@@ -35,8 +36,19 @@ rtsp:
 webrtc:
   listen: ":8555"
 streams:
-  ${STREAM}: "${SRC}"
 EOF
+
+if [ -n "${ROTATE}" ] && [ "${ROTATE}" != "0" ]; then
+    # Rotate the live stream (and snapshots) by transcoding through ffmpeg:
+    # go2rtc maps #rotate=90 -> ffmpeg "transpose=1" (90 degrees clockwise).
+    {
+        echo "  ${STREAM}_src: \"${SRC}\""
+        echo "  ${STREAM}: \"ffmpeg:${STREAM}_src#video=h264#rotate=${ROTATE}\""
+    } >> "${CONFIG}"
+    bashio::log.info "Camera rotation: ${ROTATE} degrees clockwise (ffmpeg transcode)"
+else
+    echo "  ${STREAM}: \"${SRC}\"" >> "${CONFIG}"
+fi
 
 bashio::log.info "Starting Molly&Cody go2rtc (stream '${STREAM}', device ${DEVICE_ID}, ${RESOLUTION})"
 exec /usr/bin/go2rtc-mc -config "${CONFIG}"
