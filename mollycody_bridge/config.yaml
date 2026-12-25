@@ -1,0 +1,44 @@
+---
+name: "Molly&Cody Bridge (video+audio)"
+description: >-
+  imm/AES-KCP bridge (adapted from aventproxy) that pulls the M&C Smart Feeder
+  6L camera's live video AND microphone audio over Tuya's native transport, and
+  serves them as an RTSP stream (PCMU + H264) for Home Assistant, with a
+  backchannel for two-way talk (the camera speaker). This is the only path that
+  carries the camera microphone; the WebRTC/web dialect does not.
+version: "0.1.0"
+slug: "mollycody_bridge"
+url: "https://github.com/marcopiccinni/mollycody-addons"
+init: false
+arch:
+  - amd64
+  - aarch64
+  - armv7
+# Bridge networking (default): Home Assistant (its built-in go2rtc, or a generic
+# camera) reaches the add-on by its Supervisor hostname on the internal network,
+# at RTSP port 8554. The host-side port below (8600) is only for debugging from
+# outside HA (VLC/ffprobe on a PC); it is deliberately not 8554 so it never
+# clashes with the mollycody_go2rtc add-on.
+# /share is where the two local secret files live (never shipped in this add-on):
+#   /share/mollycody/session.json  and  /share/mollycody/secrets.env
+# The same two files the mollycody_go2rtc add-on uses.
+map:
+  - share:rw
+ports:
+  "8554/tcp": 8600
+ports_description:
+  "8554/tcp": "RTSP (video+audio stream source; host 8600 is for external debug only)"
+options:
+  device_id: ""
+  camera_name: "MC Feeder"
+  talkback: true
+  session_file: "/share/mollycody/session.json"
+  secrets_file: "/share/mollycody/secrets.env"
+  log_level: "info"
+schema:
+  device_id: "str"
+  camera_name: "str"
+  talkback: "bool"
+  session_file: "str"
+  secrets_file: "str"
+  log_level: "list(trace|debug|info|warn|error)"
