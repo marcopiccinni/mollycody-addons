@@ -5,7 +5,7 @@ description: >-
   Assistant. Runs an imm bridge (video + mic + talk) behind go2rtc, which serves
   the HA camera, snapshots and speaker. Installed and configured automatically by
   the Molly&Cody integration.
-version: "0.11.0"
+version: "0.11.1"
 slug: "mollycody_go2rtc"
 url: "https://github.com/marcopiccinni/mollycody-research"
 init: false
