@@ -1,10 +1,11 @@
 ---
 name: "Molly&Cody go2rtc"
 description: >-
-  go2rtc white-label fork that speaks the Molly&Cody (Tuya "Thing") WebRTC/MQTT
-  protocol, so the M&C Smart Feeder camera's live video and speaker can be used
-  in Home Assistant.
-version: "0.10.1"
+  Live video, microphone and speaker for the M&C Smart Feeder camera in Home
+  Assistant. Runs an imm bridge (video + mic + talk) behind go2rtc, which serves
+  the HA camera, snapshots and speaker. Installed and configured automatically by
+  the Molly&Cody integration.
+version: "0.11.0"
 slug: "mollycody_go2rtc"
 url: "https://github.com/marcopiccinni/mollycody-research"
 init: false
@@ -40,6 +41,7 @@ options:
   secrets_file: "/share/mollycody/secrets.env"
   log_level: "info"
   rotate: "90"
+  talkback: true
 schema:
   device_id: "str"
   resolution: "list(hd|sd)"
@@ -48,3 +50,4 @@ schema:
   secrets_file: "str"
   log_level: "list(trace|debug|info|warn|error)"
   rotate: "list(0|90|180|270)"
+  talkback: "bool"

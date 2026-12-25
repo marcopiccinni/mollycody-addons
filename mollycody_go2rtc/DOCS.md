@@ -1,17 +1,24 @@
 # Molly&Cody go2rtc — add-on documentation
 
-This add-on runs our **go2rtc white-label fork**: a build of
-[go2rtc](https://github.com/AlexxIT/go2rtc) that speaks the Molly&Cody
-(Tuya "Thing") WebRTC/MQTT protocol. It connects to the **M&C Smart Feeder
-6L** camera and exposes its **live video** (and the camera **speaker**) so the
-`mollycody_feeder` Home Assistant integration can show them.
+This add-on brings the **M&C Smart Feeder 6L** camera into Home Assistant with
+**live video, microphone and speaker**, for the `mollycody_feeder` integration.
+It runs two processes:
+
+- an **imm bridge** (`avent-bridge-mc`) that connects to the feeder over Tuya
+  "imm" and serves its **video + microphone** (plus a talk backchannel for the
+  speaker) as a local RTSP stream on `127.0.0.1`, and
+- the **go2rtc white-label fork** in front of it, which pulls that RTSP stream
+  and re-serves it as the API / RTSP / WebRTC that Home Assistant uses.
 
 ```
-HA camera entity ──RTSP/snapshot/WebRTC──▶ this add-on (go2rtc fork) ──WebRTC/MQTT──▶ feeder camera (Tuya cloud)
+HA camera entity ──RTSP/snapshot/WebRTC──▶ go2rtc ──RTSP(127.0.0.1)──▶ imm bridge ──Tuya imm──▶ feeder camera
+                       speaker (TTS) ──▶ go2rtc ──RTSP backchannel──▶ imm bridge ──▶ feeder speaker
 ```
 
-The add-on is just the **engine**. Your account secrets stay in two local
-files under `/share/mollycody/` — they are never part of this add-on.
+To the integration this is the same go2rtc interface as before (API 1984, RTSP
+8554, WebRTC 8555), so the integration does not change — the microphone simply
+appears. The add-on is just the **engine**. Your account secrets stay in two
+local files under `/share/mollycody/` — they are never part of this add-on.
 
 > ## Plug & play — you usually don't do any of this by hand
 >
@@ -90,6 +97,8 @@ On the add-on **Configuration** tab:
 | `session_file` | Path to session.json | `/share/mollycody/session.json` |
 | `secrets_file` | Path to secrets.env | `/share/mollycody/secrets.env` |
 | `log_level` | `trace`/`debug`/`info`/`warn`/`error` | `info` |
+| `rotate` | Rotate video `0`/`90`/`180`/`270`° clockwise (mic audio is kept) | `90` |
+| `talkback` | Speaker / two-way audio (on-demand) | `true` |
 
 Save, then **Start** the add-on. Check the **Log** tab: you should see the
 stream start and, when the dashboard opens the camera, `recv h264` activity.
@@ -125,9 +134,13 @@ still works over RTSP→HLS with a few seconds of latency.
 - **No video at all:** verify the two files exist and are valid, the
   `device_id` is the feeder's devId, the feeder is online, and ports
   1984/8554/8555 are reachable from Home Assistant.
-- **Audio-in (microphone):** not available — the camera only emits its mic
-  after a native-app activation this web-WebRTC path cannot replicate
-  (tracked upstream as go2rtc#2642). Video and the speaker work.
+- **Audio-in (microphone):** available. The imm bridge performs the native-app
+  activation the plain web-WebRTC path could not (go2rtc#2642), so the feeder's
+  mic rides the RTSP stream and plays in the HA camera (via WebRTC).
+- **Speaker / two-way audio:** on-demand. A talk session to the feeder is opened
+  only while audio is actually being sent (TTS or mic), so a playing lullaby is
+  not interrupted. The first words of the very first talk can be clipped while
+  the session opens (~5 s). Turn it off with the `talkback` option.
 
 ---
 

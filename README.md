@@ -22,7 +22,8 @@ Then install **Molly&Cody go2rtc** from the store.
 ## Add-ons
 
 ### [Molly&Cody go2rtc](./mollycody_go2rtc)
-The go2rtc white-label fork that speaks the Molly&Cody (Tuya "Thing")
-WebRTC/MQTT protocol, so the feeder camera's **live video** and **speaker**
-work in Home Assistant. Your account secrets stay in local files under
-`/share/mollycody/` and are never part of this repository.
+The feeder camera in Home Assistant — **live video, microphone and speaker**.
+Internally it runs an imm bridge (video + mic + talk) behind the go2rtc
+white-label fork, which serves the HA camera, snapshots and speaker. Your
+account secrets stay in local files under `/share/mollycody/` and are never part
+of this repository.
