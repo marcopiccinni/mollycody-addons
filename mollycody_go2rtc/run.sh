@@ -60,11 +60,14 @@ SIGNING_KEY="${PKG}_${MC_CERT_SHA256}_${MC_BMP_KEY}_${MC_APP_SECRET}"
 # --- 1) imm bridge: video + mic + talk backchannel, internal RTSP ---------
 BRIDGE_PORT=18554
 BRIDGE_PATH="MC_Feeder"
-# Talkback (speaker / two-way audio) ON by default. On-demand: the feeder is
-# asked for two-way audio only while someone is actually talking (TTS/mic), so a
-# playing lullaby is not interrupted. The integration does not set this option,
+# Talkback (speaker / two-way audio) ON by default. On-demand + lan-talk: a talk
+# rides the stream's own imm session (command 8, as the app's own talk button),
+# with no second camera session and no cloud. The feeder sustains only one
+# session at a time, so a separate webrtc talk session knocked out the live
+# stream (disconnect/reconnect loop); command 8 on the open session avoids that
+# and opens instantly (no handshake). The integration does not set this option,
 # so "absent" must mean ON; only an explicit talkback:false turns it off.
-TALK_ARGS=(--talkback --talkback-mode on_demand)
+TALK_ARGS=(--talkback --talkback-mode on_demand --lan-talk)
 if bashio::config.has_value 'talkback' && ! bashio::config.true 'talkback'; then
     TALK_ARGS=()
     bashio::log.info "Talkback disabled by option; speaker / two-way audio off."
